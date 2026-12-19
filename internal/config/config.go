@@ -33,18 +33,18 @@ func LoadConfig() (*Config, error) {
 
 		DBHost: getEnv("DB_HOST", "localhost"),
 		DBPort: getEnv("DB_PORT", "5432"),
-		DBName: getEnv("DB_NAME", "expense_tracker"),
-		DBUser: getEnv("DB_USER", "expense_tracker"),
-		DBPass: getEnv("DB_PASS", "expense_tracker"),
+		DBName: getEnv("DB_NAME", "test"),
+		DBUser: getEnv("DB_USER", "root"),
+		DBPass: getEnv("DB_PASS", ""),
 	}
 
 	return cfg, nil
 }
 
-func getDSN(cfg *Config) string {
+func (c *Config) GetDSN() string {
 
 	return fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4&collation=utf8mb4_unicode_ci&loc=UTC&clientFoundRows=true",
-		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
+		c.DBUser, c.DBPass, c.DBHost, c.DBPort, c.DBName)
 }
 
 func getEnv(key, fallback string) string {

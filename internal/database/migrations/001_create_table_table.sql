@@ -10,8 +10,8 @@ CREATE TABLE users (
                        updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                        PRIMARY KEY (id),
                        UNIQUE KEY uq_users_email (email)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
---;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE categories (
                             id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                             user_id    BIGINT UNSIGNED NOT NULL,
@@ -21,8 +21,7 @@ CREATE TABLE categories (
                             PRIMARY KEY (id),
                             UNIQUE KEY uq_categories_user_name (user_id, name),
                             CONSTRAINT fk_categories_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
---;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE expenses (
                           id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                           user_id      BIGINT UNSIGNED NOT NULL,
@@ -39,7 +38,7 @@ CREATE TABLE expenses (
                           CONSTRAINT fk_expenses_user     FOREIGN KEY (user_id)     REFERENCES users (id)      ON DELETE CASCADE,
                           CONSTRAINT fk_expenses_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL,
                           CONSTRAINT chk_expenses_amount  CHECK (amount > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- +goose Down

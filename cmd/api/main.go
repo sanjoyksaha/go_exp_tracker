@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	"github.com/sanjoyksaha/go-expense-tracker-api/internal/database"
 
 	"github.com/bytedance/gopkg/util/logger"
 	"github.com/sanjoyksaha/go-expense-tracker-api/internal/config"
@@ -30,7 +31,22 @@ func main() {
 	//	gin.SetMode(gin.ReleaseMode)
 	//}
 
-	r := router.Setup()
+	db, err := database.Connect(cfg.GetDSN())
+	if err != nil {
+		log.Fatalf("database connection error: %v", err)
+	}
+	defer db.Close()
+	logger.Info("MySQL connected successfully")
+
+	// Run database migrations.
+	if err := database.RunMigrations(db); err != nil {
+		logger.Error("Database migration failed", "error", err)
+		return
+	}
+
+	logger.Info("Database migrations completed")
+
+	r := router.Setup(db)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,

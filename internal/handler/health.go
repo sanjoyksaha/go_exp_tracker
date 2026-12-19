@@ -1,9 +1,12 @@
 package handler
 
 import (
+	"context"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jmoiron/sqlx"
 )
 
 type Health struct {
@@ -36,4 +39,27 @@ func HealthCheck(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+func ReadinessCheck(db *sqlx.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(
+			c.Request.Context(),
+			2*time.Second,
+		)
+		defer cancel()
+
+		if err := db.PingContext(ctx); err != nil {
+			c.JSON(http.StatusServiceUnavailable, Health{
+				Status:  "error",
+				Message: "Database unavailable",
+			})
+			return
+		}
+
+		c.JSON(http.StatusOK, Health{
+			Status:  "success",
+			Message: "Application and database are ready",
+		})
+	}
 }
